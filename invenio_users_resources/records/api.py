@@ -510,11 +510,11 @@ class GroupAggregate(BaseAggregate):
     def revision_id(self):
         """Return a revision id suitable for search engine versioning.
 
-        We offset the SQLAlchemy ``version_id`` by 1 so that recreated roles
+        We offset the SQLAlchemy `version_id` by 1 so that recreated roles
         (same id/name) always index with a version >= any previous document in
         the search index, avoiding version conflicts during reindexing. We also
-        fall back to the ``updated`` timestamp to produce a larger, monotonic
-        value when the DB ``version_id`` is low (e.g., after a recreate).
+        fall back to the `updated` timestamp to produce a larger, monotonic
+        value when the DB `version_id` is low (e.g., after a recreate).
         """
         if not self.model:
             return 1

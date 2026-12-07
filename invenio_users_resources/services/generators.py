@@ -212,7 +212,8 @@ class AdministrationAction(Generator):
     def __init__(self, action):
         """Constructor.
 
-        :param action: The action to check permissions against, i.e. `administration-moderation`
+        Args:
+            action: The action to check permissions against, i.e. `administration-moderation`
         """
         self.action = action
 

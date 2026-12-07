@@ -12,7 +12,7 @@ timeout_default = LocalProxy(
 
 
 class ModerationMutex(CachedMutex):
-    """Wrapper of ``CachedMutex`` to be used solely in user moderation.
+    """Wrapper of `CachedMutex` to be used solely in user moderation.
 
     This class forces the lock ID prefix and specifies a default timeout when acquiring the lock.
     """

@@ -149,8 +149,7 @@ class GroupProxy(EntityProxy):
     def ghost_record(self, value):
         """Return default representation of not resolved group.
 
-        .. note::
-
+        Note:
             Only groups that are not indexed should need this. Non-indexed groups include groups that were not created by users
             e.g. user-moderation.
         """

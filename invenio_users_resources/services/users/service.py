@@ -331,21 +331,22 @@ class UsersService(RecordService):
         """Block a user and schedule the registered moderation callbacks.
 
         The user is marked as blocked synchronously; the follow-up actions
-        registered under the ``block`` moderation action (e.g. tombstoning
+        registered under the `block` moderation action (e.g. tombstoning
         the user's records and communities) are executed asynchronously via
-        :func:`execute_moderation_actions`.
+        `execute_moderation_actions`.
 
-        :param identity: Identity of the user performing the block; its id
-            is forwarded to the callbacks as ``actor_id`` so they can
-            attribute the action (e.g. on a tombstone's ``removed_by``).
-        :param id_: Id of the user to block.
-        :param uow: The unit of work to register the record operations.
-            Defaults to None.
-        :param data: Free-form dict of caller-supplied context (typically
-            the body of the REST request) forwarded verbatim to every
-            moderation callback. The semantics of individual fields (for
-            example ``removal_reason_id``, ``note``) are defined by the
-            callbacks themselves, not by this service. Defaults to None.
+        Args:
+            identity: Identity of the user performing the block; its id
+                is forwarded to the callbacks as `actor_id` so they can
+                attribute the action (e.g. on a tombstone's `removed_by`).
+            id_: Id of the user to block.
+            uow: The unit of work to register the record operations.
+                Defaults to None.
+            data: Free-form dict of caller-supplied context (typically
+                the body of the REST request) forwarded verbatim to every
+                moderation callback. The semantics of individual fields (for
+                example `removal_reason_id`, `note`) are defined by the
+                callbacks themselves, not by this service. Defaults to None.
         """
         user = UserAggregate.get_record(id_)
         if user is None:
