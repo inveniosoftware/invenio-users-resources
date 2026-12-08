@@ -21,7 +21,7 @@ def _role_user_ids(role):
     try:
         users = getattr(role, "users", []) or []
         return [user.id for user in users if getattr(user, "id", None) is not None]
-    except (AttributeError, TypeError):
+    except AttributeError, TypeError:
         return []
 
 
