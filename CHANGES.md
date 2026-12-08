@@ -8,6 +8,17 @@ SPDX-License-Identifier: MIT
 
 # Changes
 
+## Version v14.2.0 (released 2026-12-08)
+
+- feat(user groups): include management state in api response
+- docs: remove docs directory and switch to md formatting
+- fix(i18n): clear fuzzy catalog headers
+- fix(i18n): disable fuzzy compilation
+- chore(lint): lint according to Black 2026.12.0
+- build: bump min required Python to 3.14
+- fix: allow username to be omitted
+- ci: switch to tests-rdm-python bc module is rdm-specific
+
 ## Version v14.1.0 (released 2026-11-24)
 
 - chore(setup): bump dependencies
