@@ -10,31 +10,28 @@ from invenio_accounts.proxies import current_db_change_history
 
 from ..services.domains.tasks import delete_domains, reindex_domains
 from ..services.groups.tasks import reindex_groups, unindex_groups
-from ..services.users.tasks import reindex_users, unindex_users
-
-
-def _role_user_ids(role):
-    """Safely collect user IDs linked to a role."""
-    if role is None:
-        return []
-
-    try:
-        users = getattr(role, "users", []) or []
-        return [user.id for user in users if getattr(user, "id", None) is not None]
-    except AttributeError, TypeError:
-        return []
+from ..services.users.tasks import unindex_users
+from .revisions import advance, role_user_ids
 
 
 def pre_commit(sender, session):
     """Find out which entities need indexing before commit."""
-    # it seems that the {dirty,new,deleted} sets aren't populated
-    # in after_commit anymore, that's why we need to collect the
-    # information here.
-    # session is a scoped_session and does not have _model_changes,
-    # so we have to rely only on .dirty
+    # Keep the ORM changes before flushing clears the session sets.
     updated = session.dirty.union(session.new)
     deleted = session.deleted
+    versioned_users = [
+        item
+        for item in updated
+        if isinstance(item, User)
+        and (
+            item in session.new or session.is_modified(item, include_collections=False)
+        )
+    ]
     sid = id(session)
+    role_ids = {item.id for item in updated | deleted if isinstance(item, Role)}
+    if role_ids:
+        for uid in role_user_ids(session(), role_ids):
+            current_db_change_history.add_updated_user(sid, uid)
     # flush the session s.t. related models are queryable
     session.flush()
 
@@ -45,8 +42,6 @@ def pre_commit(sender, session):
             current_db_change_history.add_updated_user(sid, item.id)
         if isinstance(item, Role):
             current_db_change_history.add_updated_role(sid, item.id)
-            for user_id in _role_user_ids(item):
-                current_db_change_history.add_updated_user(sid, user_id)
         if isinstance(item, Domain):
             current_db_change_history.add_updated_domain(sid, item.id)
 
@@ -55,10 +50,16 @@ def pre_commit(sender, session):
             current_db_change_history.add_deleted_user(sid, item.id)
         if isinstance(item, Role):
             current_db_change_history.add_deleted_role(sid, item.id)
-            for user_id in _role_user_ids(item):
-                current_db_change_history.add_updated_user(sid, user_id)
         if isinstance(item, Domain):
             current_db_change_history.add_deleted_domain(sid, item.id)
+
+    changes = current_db_change_history.sessions.get(sid)
+    if changes:
+        advance(
+            session(),
+            changes.updated_users - changes.deleted_users,
+            {user.id for user in versioned_users} - changes.deleted_users,
+        )
 
 
 def post_commit(sender, session):
@@ -70,10 +71,6 @@ def post_commit(sender, session):
 
     if current_db_change_history.sessions.get(sid):
         # Handle updates
-        user_ids_updated = list(current_db_change_history.sessions[sid].updated_users)
-        if user_ids_updated:
-            reindex_users.delay(user_ids_updated)
-
         group_ids_updated = list(current_db_change_history.sessions[sid].updated_roles)
         if group_ids_updated:
             reindex_groups.delay(group_ids_updated)
