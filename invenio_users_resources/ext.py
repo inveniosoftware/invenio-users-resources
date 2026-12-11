@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2022 CERN.
 # SPDX-FileCopyrightText: 2022 TU Wien.
 # SPDX-FileCopyrightText: 2023-2024 Graz University of Technology.
-# SPDX-FileCopyrightText: 2025 KTH Royal Institute of Technology.
+# SPDX-FileCopyrightText: 2025-2026 KTH Royal Institute of Technology.
 # SPDX-License-Identifier: MIT
 
 """Invenio module providing management APIs for users and roles/groups."""
@@ -13,6 +13,7 @@ from invenio_db import db
 from sqlalchemy import event
 
 from . import config
+from .records import revisions
 from .records.hooks import post_commit, pre_commit
 from .resources import (
     DomainsResource,
@@ -84,6 +85,13 @@ class InvenioUsersResources(object):
         if hasattr(db, "_user_resources_hooks_registered"):
             return
         db._user_resources_hooks_registered = True
+        for name in (
+            "before_flush",
+            "after_flush",
+            "after_commit",
+            "after_transaction_end",
+        ):
+            event.listen(db.session, name, getattr(revisions, name))
         datastore_pre_commit.connect(pre_commit)
         datastore_post_commit.connect(post_commit)
 

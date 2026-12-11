@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2022-2026 CERN.
 # SPDX-FileCopyrightText: 2022 TU Wien.
 # SPDX-FileCopyrightText: 2024 Ubiquity Press.
+# SPDX-FileCopyrightText: 2026 KTH Royal Institute of Technology
 # SPDX-License-Identifier: MIT
 
 """Users service tasks."""
@@ -31,23 +32,17 @@ def reindex_users(user_ids):
     index = current_users_service.record_cls.index
     if current_users_service.indexer.exists(index):
         try:
-            user_agg = {
-                user_id: UserAggregate.get_record(user_id) for user_id in user_ids
-            }
-            current_users_service.indexer.bulk_index(user_ids)
-
-            # trigger reindexing of related records
-            send_change_notifications(
-                "users",
-                [
-                    (
-                        user_agg[user_id].id,
-                        str(user_agg[user_id].id),
-                        user_agg[user_id].revision_id,
-                    )
-                    for user_id in user_ids
-                ],
-            )
+            users = [
+                user
+                for uid in user_ids
+                if (user := UserAggregate.get_record(uid)) is not None
+            ]
+            if users:
+                current_users_service.indexer.bulk_index([user.id for user in users])
+                send_change_notifications(
+                    "users",
+                    [(user.id, str(user.id), user.revision_id) for user in users],
+                )
         except search.exceptions.ConflictError as e:
             current_app.logger.warning(f"Could not bulk-reindex users: {e}")
 

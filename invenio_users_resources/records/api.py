@@ -23,7 +23,7 @@ from invenio_records.systemfields import ModelField
 from invenio_records_resources.records.api import Record
 from invenio_records_resources.records.systemfields import IndexField
 from marshmallow import ValidationError
-from sqlalchemy import or_, select
+from sqlalchemy import inspect, or_, select
 from sqlalchemy.exc import NoResultFound
 
 from .dumpers import EmailFieldDumperExt
@@ -435,6 +435,32 @@ class UserAggregate(BaseAggregate):
             "removed": sorted(to_remove),
             "groups": self.group_ids(),
         }
+
+    @classmethod
+    def advance_revisions(cls, session, user_ids):
+        """Advance the existing record revisions for related data changes."""
+        conn = session.connection()
+        # Lock in user ID order. Foreign-key checks can still take KEY SHARE.
+        versions = dict(
+            conn.execute(
+                select(User.id, User.version_id)
+                .where(User.id.in_(user_ids))
+                .order_by(User.id)
+                .with_for_update(key_share=True)
+            ).all()
+        )
+        table = User.__table__
+        conn.execute(
+            table.update()
+            .where(table.c.id.in_(versions))
+            .values(version_id=table.c.version_id + 1)
+        )
+        for uid, version in versions.items():
+            user = session.identity_map.get(session.identity_key(User, uid))
+            # Leave stale instances stale so the ORM can reject their writes.
+            if user is not None and inspect(user).dict.get("version_id") == version:
+                session.expire(user, ["version_id"])
+        return set(versions)
 
     @classmethod
     def get_record(cls, id_):
