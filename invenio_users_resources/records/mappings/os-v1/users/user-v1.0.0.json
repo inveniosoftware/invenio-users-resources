@@ -138,6 +138,9 @@
                 "type": "boolean"
               }
             }
+          },
+          "accept_ownership_transfers": {
+            "type": "boolean"
           }
         },
         "dynamic": "true"

@@ -135,6 +135,12 @@ class UserAggregateModel(AggregateMetadata):
         self._data["preferences"] = dict(self._data["preferences"] or {})
         self._data["preferences"].setdefault("visibility", "restricted")
         self._data["preferences"].setdefault("email_visibility", "restricted")
+        self._data["preferences"].setdefault(
+            "accept_ownership_transfers",
+            current_app.config.get(
+                "ACCOUNTS_DEFAULT_ACCEPT_OWNERSHIP_TRANSFERS", False
+            ),
+        )
         default_locale = current_app.config.get("BABEL_DEFAULT_LOCALE", "en")
         self._data["preferences"].setdefault("locale", default_locale)
         self._data["preferences"].setdefault("timezone", "Europe/Zurich")

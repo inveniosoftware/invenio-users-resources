@@ -12,9 +12,7 @@ from flask import current_app
 from invenio_access.permissions import system_user_id
 from invenio_accounts.models import DomainCategory
 from invenio_accounts.profiles.schemas import (
-    validate_locale,
-    validate_timezone,
-    validate_visibility,
+    UserPreferencesSchema as BaseUserPreferencesSchema,
 )
 from invenio_accounts.utils import DomainStatus
 from invenio_i18n import gettext as _t
@@ -53,13 +51,12 @@ class IdentitiesSchema(Schema):
     orcid = fields.String()
 
 
-class UserPreferencesSchema(Schema):
-    """Schema for user preferences."""
+class UserPreferencesSchema(BaseUserPreferencesSchema):
+    """Schema for user preferences.
 
-    visibility = fields.String(validate=validate_visibility)
-    email_visibility = fields.String(validate=validate_visibility)
-    locale = fields.String(validate=validate_locale)
-    timezone = fields.String(validate=validate_timezone)
+    Reuses the accounts schema so fields, validators and the ownership
+    transfer rule are defined in one place.
+    """
 
 
 class UserProfileSchema(Schema):
