@@ -269,7 +269,11 @@ class UsersServiceConfig(RecordServiceConfig, ConfiguratorMixin):
     """Requests service configuration."""
 
     # common configuration
-    permission_policy_cls = UsersPermissionPolicy
+    permission_policy_cls = FromConfig(
+        "USERS_RESOURCES_USERS_PERMISSION_POLICY",
+        default=UsersPermissionPolicy,
+        import_string=True,
+    )
     result_item_cls = UserItem
     result_list_cls = UserList
     # We're not allowing override of options to prevent risk of

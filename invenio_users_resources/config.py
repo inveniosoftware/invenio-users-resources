@@ -10,6 +10,11 @@ from marshmallow import Schema, fields, validate
 
 from invenio_users_resources.services.domains import facets as domainfacets
 from invenio_users_resources.services.groups import facets as groupsfacets
+from invenio_users_resources.services.permissions import (
+    DomainPermissionPolicy,
+    GroupsPermissionPolicy,
+    UsersPermissionPolicy,
+)
 from invenio_users_resources.services.schemas import UserSchema
 from invenio_users_resources.services.users import facets
 
@@ -308,3 +313,12 @@ USERS_RESOURCES_DOMAINS_ORG_SCHEMA = OrgPropsSchema
 
 USERS_RESOURCES_GROUPS_ENABLED = True
 """Config to enable features related to existence of groups."""
+
+USERS_RESOURCES_USERS_PERMISSION_POLICY = UsersPermissionPolicy
+"""Permission policy of the users service (class or import path)."""
+
+USERS_RESOURCES_GROUPS_PERMISSION_POLICY = GroupsPermissionPolicy
+"""Permission policy of the groups service (class or import path)."""
+
+USERS_RESOURCES_DOMAINS_PERMISSION_POLICY = DomainPermissionPolicy
+"""Permission policy of the domains service (class or import path)."""

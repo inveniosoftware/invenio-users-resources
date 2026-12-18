@@ -13,7 +13,10 @@ from invenio_records_resources.services import (
     SearchOptions,
     pagination_endpoint_links,
 )
-from invenio_records_resources.services.base.config import ConfiguratorMixin
+from invenio_records_resources.services.base.config import (
+    ConfiguratorMixin,
+    FromConfig,
+)
 from invenio_records_resources.services.records.params import (
     FacetsParam,
     PaginationParam,
@@ -81,7 +84,11 @@ class GroupsServiceConfig(RecordServiceConfig, ConfiguratorMixin):
     """Requests service configuration."""
 
     # common configuration
-    permission_policy_cls = GroupsPermissionPolicy
+    permission_policy_cls = FromConfig(
+        "USERS_RESOURCES_GROUPS_PERMISSION_POLICY",
+        default=GroupsPermissionPolicy,
+        import_string=True,
+    )
     result_item_cls = GroupItem
     result_list_cls = GroupList
     search = GroupSearchOptions
