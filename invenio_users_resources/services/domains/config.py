@@ -16,6 +16,7 @@ from invenio_records_resources.services import (
 )
 from invenio_records_resources.services.base.config import (
     ConfiguratorMixin,
+    FromConfig,
     FromConfigSearchOptions,
     SearchOptionsMixin,
 )
@@ -64,7 +65,11 @@ class DomainsServiceConfig(RecordServiceConfig, ConfiguratorMixin):
     """Requests service configuration."""
 
     # common configuration
-    permission_policy_cls = DomainPermissionPolicy
+    permission_policy_cls = FromConfig(
+        "USERS_RESOURCES_DOMAINS_PERMISSION_POLICY",
+        default=DomainPermissionPolicy,
+        import_string=True,
+    )
     search = FromConfigSearchOptions(
         "USERS_RESOURCES_DOMAINS_SEARCH",
         "USERS_RESOURCES_DOMAINS_SORT_OPTIONS",
